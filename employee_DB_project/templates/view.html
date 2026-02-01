@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="table-container">
+    <h2>Employee List</h2>
+
+    <!-- Search Bar -->
+    <div style="text-align:center; margin-bottom:20px;">
+        <form method="get" action="{{ url_for('view') }}">
+            <input type="text" name="search" placeholder="Search by ID or Name..." value="{{ search_query }}">
+            <button type="submit">🔍 Search</button>
+            <a href="{{ url_for('view') }}"><button type="button">Clear</button></a>
+        </form>
+    </div>
+
+    <!-- Undo Box -->
+    {% if undo %}
+    <div id="undoBox" style="background:#1f2937;color:white;padding:10px;border-radius:6px;margin:10px auto;width:80%;text-align:center;">
+        Employee deleted.
+        <a href="{{ url_for('undo') }}"><button style="margin-left:10px;">Undo</button></a>
+        <button onclick="document.getElementById('undoBox').style.display='none'">✖</button>
+    </div>
+    <script>
+    setTimeout(() => {
+        const box = document.getElementById("undoBox");
+        if (box) box.style.display = "none";
+    }, 5000);
+    </script>
+    {% endif %}
+
+    <!-- Employee Table -->
+    <div style="overflow-x:auto;">
+    <table border="1" style="width:100%; text-align:center;">
+        <caption>List of Employees</caption>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Designation</th>
+            <th>Salary</th>
+            <th>PF Amount</th>
+            <th>Delete</th>
+            <th>QR Code</th>
+        </tr>
+
+        {% for emp in employees %}
+        <tr>
+            <td>{{ emp.id }}</td>
+            <td>{{ emp.emp_name }}</td>
+            <td>{{ emp.gender|capitalize }}</td>
+            <td>{{ emp.phone }}</td>
+            <td>{{ emp.email }}</td>
+            <td>{{ emp.designation }}</td>
+            <td>{{ emp.salary }}</td>
+            <td>{{ emp.pf_amount or 0 }}</td>
+            <td>
+                <a href="{{ url_for('delete_employee', rowid=emp.id) }}"
+                   onclick="return confirm('Delete this employee?')"
+                   style="color:#ff4d4d;">Delete</a>
+            </td>
+            <td>
+                {% set qr_file = 'qr/employee_' ~ emp.id ~ '.png' %}
+                <img src="{{ url_for('static', filename=qr_file) }}" alt="QR Code" width="80"><br>
+                <a href="{{ url_for('static', filename=qr_file) }}" download>
+                    <button>⬇ Download QR</button>
+                </a>
+                <a href="{{ url_for('generate_qr', rowid=emp.id) }}">
+                    <button>⚡ Generate QR</button>
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    <!-- Add Employee + Logout Buttons -->
+    <div style="margin-top:20px; text-align:center;">
+        <a href="{{ url_for('index') }}"><button>➕ Add Employee</button></a>
+        <a href="{{ url_for('logout') }}"><button>🚪 Logout</button></a>
+    </div>
+</div>
+
+</body>
+</html>
